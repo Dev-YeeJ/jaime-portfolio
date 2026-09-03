@@ -137,6 +137,53 @@ and restart. Next 16 with Turbopack caches optimized images there — not in
 
 ---
 
+## Switching on contact delivery
+
+Until a key is set, the contact form posts to `/api/contact`, gets
+`unconfigured` back, and falls back to opening the visitor's own mail app —
+plus a panel showing the address and a copy button, so a message is never
+stranded when no mail app is registered. That fallback is the old behaviour and
+it always works; the key is what makes messages arrive on their own.
+
+1. Create an account at [resend.com](https://resend.com) and generate an API key.
+2. Add it as a Worker secret:
+
+```bash
+npx wrangler secret put RESEND_API_KEY
+```
+
+3. For local development, put the same key in `.env.local`:
+
+```
+RESEND_API_KEY=re_xxxxxxxx
+```
+
+Messages are sent from `onboarding@resend.dev` by default, which Resend allows
+to deliver only to the address that owns the account — fine, since that is where
+these go. To send from your own domain, verify `jaimeyee.online` in Resend and
+set a second secret, `CONTACT_FROM`, to something like
+`Portfolio <contact@jaimeyee.online>`.
+
+The route stores nothing and never logs the message body. `reply_to` is set to
+the sender, so replying in Gmail goes straight back to them.
+
+---
+
+## Switching on analytics and the consent banner
+
+Both are keyed off `analyticsToken` in `src/lib/site.ts`. Empty, as it ships:
+no analytics loads, no banner renders, and the privacy policy says there is
+nothing to consent to. Paste a token from **Cloudflare dashboard -> Web
+Analytics -> add a site** and all three turn on together — the banner appears,
+the beacon stays blocked until a visitor accepts, and the policy grows a section
+describing the choice.
+
+Do not add the beacon through Cloudflare's dashboard toggle instead. That
+injects it for everyone before anyone consents, which is the thing the banner
+exists to prevent.
+
+---
+
 ## Still outstanding
 
 - `public/resume.pdf` — the Resume button in the nav points at it; the file does

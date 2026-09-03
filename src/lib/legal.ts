@@ -46,7 +46,7 @@ export const privacy: LegalDocument = {
         analyticsConfigured
           ? "This is a personal portfolio. There are no accounts, no advertising, and no tracking cookies. One optional thing exists — a cookieless count of page views — and it stays switched off unless you accept it. Nothing you type into the contact form is sent to a server I control."
           : "This is a personal portfolio. There are no accounts, no advertising, no analytics scripts, and no tracking cookies. Nothing you type into the contact form is sent to a server I control.",
-        "The only personal information I hold is what you choose to email me, and the technical connection records my hosting provider keeps in order to serve the page to you.",
+        "The only personal information I hold is what you choose to send me through the contact form or by email, and the technical connection records my hosting provider keeps in order to serve the page to you.",
       ],
     },
     {
@@ -58,8 +58,10 @@ export const privacy: LegalDocument = {
     {
       heading: "The contact form",
       blocks: [
-        "The form on the contact section has no backend. It validates what you have typed in your own browser and then opens your email application with the subject and message already filled in. Nothing leaves your device until you press send in your own mail client, and I never receive a copy through this website.",
-        "That also means an unsent draft goes nowhere: if you close the tab without sending, no record of it exists anywhere.",
+        "When you press send, the form posts your name, email address, chosen topic and message to this site. They are passed straight to my email provider for delivery to my inbox and are not written to any database, log or file here — the message travels through and is not kept.",
+        "If delivery is unavailable, the form falls back to opening your own email application with everything prefilled. In that case nothing is transmitted from this site at all: the message is a draft on your device until you send it yourself.",
+        "Delivery is handled by [Resend](https://resend.com/legal/privacy-policy), which processes the message in order to send it, and the message then lives in a Gmail mailbox like any other email. Nothing you type is stored anywhere else, and closing the tab before pressing send leaves no record at all.",
+        "The form also carries a hidden field that people never see and automated spam tools tend to fill in. If it arrives filled, the message is discarded. It collects nothing about you.",
       ],
     },
     {
