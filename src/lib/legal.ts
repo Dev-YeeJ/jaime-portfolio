@@ -1,3 +1,4 @@
+import { analyticsConfigured } from "@/lib/consent";
 import { site } from "@/lib/site";
 
 /* -------------------------------------------------------------------------- */
@@ -42,7 +43,9 @@ export const privacy: LegalDocument = {
     {
       heading: "The short version",
       blocks: [
-        "This is a personal portfolio. There are no accounts, no advertising, no analytics scripts, and no tracking cookies. Nothing you type into the contact form is sent to a server I control.",
+        analyticsConfigured
+          ? "This is a personal portfolio. There are no accounts, no advertising, and no tracking cookies. One optional thing exists — a cookieless count of page views — and it stays switched off unless you accept it. Nothing you type into the contact form is sent to a server I control."
+          : "This is a personal portfolio. There are no accounts, no advertising, no analytics scripts, and no tracking cookies. Nothing you type into the contact form is sent to a server I control.",
         "The only personal information I hold is what you choose to email me, and the technical connection records my hosting provider keeps in order to serve the page to you.",
       ],
     },
@@ -70,9 +73,24 @@ export const privacy: LegalDocument = {
             "`theme` in local storage — written only if you choose light or dark from the theme switch. Without a choice, the site follows your system setting and writes nothing.",
           ],
         },
-        "Neither identifies you, neither follows you to another site, and clearing your browser's site data removes both. There is no cookie banner because there is nothing here to consent to — and a banner asking permission for storage that does not exist would be theatre rather than transparency. If that ever changes, this section changes first.",
+        "Neither identifies you, neither follows you to another site, and clearing your browser's site data removes both.",
+        analyticsConfigured
+          ? "A third value, `jy-consent`, records the answer you gave the consent panel, so you are asked once rather than on every page. Choosing Reject is what that value remembers just as much as Accept — refusing does not mean being asked again tomorrow."
+          : "There is no cookie banner because there is nothing here to consent to — and a banner asking permission for storage that does not exist would be theatre rather than transparency. If that ever changes, this section changes first.",
       ],
     },
+    ...(analyticsConfigured
+      ? [
+          {
+            heading: "Analytics, and your choice about it",
+            blocks: [
+              "I use Cloudflare Web Analytics to see which pages people actually read. It is cookieless, it does not fingerprint your device, it builds no profile of you, and it cannot follow you to another site. What it produces is a count of page views, nothing that identifies a visitor.",
+              "It does not load until you accept it. The consent panel appears on your first visit and the beacon stays blocked until you choose — pressing Reject means the script is never requested at all, not that it runs quietly in the background. Refusing costs you nothing: every page works identically either way.",
+              "You can change your mind whenever you like from the **Privacy choices** link in the footer, which brings the panel back. Withdrawing is one click, exactly like giving it was.",
+            ] as LegalBlock[],
+          },
+        ]
+      : []),
     {
       heading: "What the hosting provider records",
       blocks: [
@@ -83,7 +101,9 @@ export const privacy: LegalDocument = {
     {
       heading: "Third parties, and the ones that are absent",
       blocks: [
-        "The typefaces are downloaded at build time and served from this domain, so displaying the site sends no request to Google Fonts or any other font host. There are no embedded videos, no social media widgets, no comment system, no advertising network, and no analytics product.",
+        analyticsConfigured
+          ? "The typefaces are downloaded at build time and served from this domain, so displaying the site sends no request to Google Fonts or any other font host. There are no embedded videos, no social media widgets, no comment system and no advertising network. The only third-party script is the analytics beacon described above, and it loads solely if you accept it."
+          : "The typefaces are downloaded at build time and served from this domain, so displaying the site sends no request to Google Fonts or any other font host. There are no embedded videos, no social media widgets, no comment system, no advertising network, and no analytics product.",
         "Links to other places — LinkedIn, GitHub, Behance, and any project link — are ordinary links. Once you follow one, that site's own privacy policy governs what happens next.",
       ],
     },

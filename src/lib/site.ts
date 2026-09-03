@@ -9,6 +9,12 @@ export const site = {
   email: "jaimeyeev.2@gmail.com",
   location: "Pangasinan, Philippines",
 
+  // [ ] Paste the Cloudflare Web Analytics token here to turn on privacy-first,
+  // cookieless analytics. Until it is set the site loads no analytics at all,
+  // the consent banner stays hidden, and the privacy policy says so.
+  // Cloudflare dashboard -> Web Analytics -> add a site -> copy the token.
+  analyticsToken: "",
+
   // [ ] Add the LinkedIn profile URL here — it is referenced by the nav,
   // the contact card and the footer, and those links stay hidden until it is set.
   linkedin: "",

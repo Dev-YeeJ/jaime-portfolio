@@ -5,6 +5,8 @@ import { site } from "@/lib/site";
 import { Providers } from "@/components/providers";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import { ConsentBanner } from "@/components/consent-banner";
+import { Analytics } from "@/components/analytics";
 import { ClientChrome } from "@/components/client-chrome";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -96,6 +98,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
+
+          {/* Both render nothing until an analytics token is configured. */}
+          <ConsentBanner />
+          <Analytics />
         </Providers>
 
         {/*

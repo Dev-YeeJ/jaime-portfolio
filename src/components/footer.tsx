@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { legalLinks } from "@/lib/legal";
+import { ConsentReset } from "@/components/consent-reset";
 import { navLinks, site } from "@/lib/site";
 
 /**
@@ -133,6 +134,9 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <ConsentReset />
+            </li>
           </ul>
         </div>
 
