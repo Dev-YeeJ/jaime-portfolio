@@ -7,8 +7,8 @@ import { site } from "@/lib/site";
 
 /**
  * These describe how the site *actually* behaves, and nothing more. Every claim
- * below was checked against the code: the contact form really is a `mailto:`
- * hand-off with no server behind it, the only browser storage really is the
+ * below was checked against the code: the contact form really does pass through
+ * /api/contact to Resend without being stored, the only browser storage is the
  * intro flag plus the theme, and the fonts really are self-hosted by
  * `next/font`. If any of that changes, the wording here has to change with it —
  * a policy describing collection that does not happen is as wrong as one hiding
@@ -30,7 +30,7 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-export const LEGAL_UPDATED = "4 September 2026";
+export const LEGAL_UPDATED = "30 December 2026";
 
 export const privacy: LegalDocument = {
   slug: "privacy",
@@ -44,8 +44,8 @@ export const privacy: LegalDocument = {
       heading: "The short version",
       blocks: [
         analyticsConfigured
-          ? "This is a personal portfolio. There are no accounts, no advertising, and no tracking cookies. One optional thing exists — a cookieless count of page views — and it stays switched off unless you accept it. Nothing you type into the contact form is sent to a server I control."
-          : "This is a personal portfolio. There are no accounts, no advertising, no analytics scripts, and no tracking cookies. Nothing you type into the contact form is sent to a server I control.",
+          ? "This is a personal portfolio. There are no accounts, no advertising, and no tracking cookies. One optional thing exists — a cookieless count of page views — and it stays switched off unless you accept it. A message you send through the contact form passes through this site on its way to my inbox, and no copy is kept here."
+          : "This is a personal portfolio. There are no accounts, no advertising, no analytics scripts, and no tracking cookies. A message you send through the contact form passes through this site on its way to my inbox, and no copy is kept here.",
         "The only personal information I hold is what you choose to send me through the contact form or by email, and the technical connection records my hosting provider keeps in order to serve the page to you.",
       ],
     },
@@ -59,8 +59,8 @@ export const privacy: LegalDocument = {
       heading: "The contact form",
       blocks: [
         "When you press send, the form posts your name, email address, chosen topic and message to this site. They are passed straight to my email provider for delivery to my inbox and are not written to any database, log or file here — the message travels through and is not kept.",
-        "If delivery is unavailable, the form falls back to opening your own email application with everything prefilled. In that case nothing is transmitted from this site at all: the message is a draft on your device until you send it yourself.",
-        "Delivery is handled by [Resend](https://resend.com/legal/privacy-policy), which processes the message in order to send it, and the message then lives in a Gmail mailbox like any other email. Nothing you type is stored anywhere else, and closing the tab before pressing send leaves no record at all.",
+        "If a message cannot be delivered, the form keeps it on screen and offers to open it in your own email application instead. That version is a draft on your device until you send it yourself.",
+        "Delivery is handled by [Resend](https://resend.com/legal/privacy-policy), which processes the message in order to send it, and the message then lives in a Gmail mailbox like any other email. Resend may keep its own delivery records. Closing the tab before pressing send leaves no record at all.",
         "The form also carries a hidden field that people never see and automated spam tools tend to fill in. If it arrives filled, the message is discarded. It collects nothing about you.",
       ],
     },
@@ -131,7 +131,7 @@ export const privacy: LegalDocument = {
     {
       heading: "Changes to this policy",
       blocks: [
-        `If the site starts doing something new — an analytics tool, a form that posts to a server, a newsletter — this page gets updated before that ships, and the date at the top changes with it. This version is from ${LEGAL_UPDATED}.`,
+        `If the site starts doing something new — an analytics tool, visitor accounts, a newsletter — this page gets updated before that ships, and the date at the top changes with it. This version is from ${LEGAL_UPDATED}.`,
       ],
     },
   ],
@@ -235,7 +235,7 @@ export const accessibility: LegalDocument = {
             "Headings, landmarks and lists are marked up semantically, and the gallery announces its result count as you filter.",
             "Meaningful images carry alt text that describes the piece; frames still waiting on an asset are labelled rather than left as broken images.",
             "Light and dark themes, following your system setting until you choose otherwise.",
-            "The gallery lightbox opens from a real button, closes with Escape, and moves focus to the close button when it opens.",
+            "The gallery lightbox opens from a real button, moves between pieces with the arrow keys, closes with Escape, keeps keyboard focus inside while it is open, and returns focus to the piece you were viewing.",
           ],
         },
       ],
@@ -247,7 +247,6 @@ export const accessibility: LegalDocument = {
           list: [
             "The design gallery includes poster and tarpaulin work whose text lives inside the image. The alt text summarises each one, but that text cannot be selected, searched or resized.",
             "PDFs — the resume and the certificate — are exported documents whose internal tagging I do not fully control, so a screen reader may find them harder going than the pages themselves.",
-            "The lightbox does not yet trap focus inside itself while open.",
             "Some parts of the site are still placeholder frames while the real assets are prepared.",
           ],
         },

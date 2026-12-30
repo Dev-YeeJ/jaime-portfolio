@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ChevronDown, CircleAlert, Send } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, CircleAlert, Send } from "lucide-react";
 import clsx from "clsx";
 import { site } from "@/lib/site";
 import { Button } from "./ui";
@@ -12,11 +12,28 @@ type Errors = Partial<Record<Field, string>>;
 // Routing the enquiry by lane means the subject line already says what kind of
 // work it is, before the message is even read.
 const TOPICS = [
-  { value: "Developer role or internship", label: "A developer role or internship" },
-  { value: "Design work", label: "Design work" },
-  { value: "Virtual assistant work", label: "Virtual assistant work" },
-  { value: "Something else", label: "Something else" },
+  {
+    value: "Developer role or internship",
+    label: "Developer role",
+    hint: "What is the role, and when would it start?",
+  },
+  {
+    value: "Design work",
+    label: "Design work",
+    hint: "What do you need designed, and by when?",
+  },
+  {
+    value: "Virtual assistant work",
+    label: "Virtual assistant",
+    hint: "Which tasks do you need help with, and how many hours a week?",
+  },
+  { value: "Something else", label: "Something else", hint: "What's on your mind?" },
 ];
+
+/** Matches the limits in the /api/contact route. */
+const LIMITS = { name: 100, email: 200, message: 5000 } as const;
+
+const EMPTY = { name: "", email: "", topic: TOPICS[0].value, message: "" };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,7 +50,10 @@ function validate(values: Record<Field, string>): Errors {
 }
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-3 text-[15px] text-foreground transition-colors duration-200 placeholder:text-muted/70 focus:border-accent focus:outline-none";
+  "w-full rounded-xl border border-border bg-background px-4 py-3 text-[15px] text-foreground transition-colors duration-200 placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/20";
+
+const invalidClass =
+  "border-red-600 focus:border-red-600 focus:ring-red-600/20 dark:border-red-400 dark:focus:border-red-400";
 
 /** The plain-text message, shared by the mail draft and the copy button. */
 function composeBody(values: Record<Field, string>) {
@@ -48,25 +68,29 @@ function mailtoHref(values: Record<Field, string>) {
 }
 
 /**
- * `idle` → `sending` → either `sent` (the server delivered it) or `fallback`
- * (delivery unavailable, so the visitor's mail client is opened instead). The
- * distinction matters: only one of those two is allowed to claim the message
- * actually reached me.
+ * `sent`     — the server delivered it. The only state allowed to say so.
+ * `failed`   — the send did not go through. The message stays in the form, to
+ *              try again.
+ * `fallback` — delivery is not set up, so the visitor's mail app is opened.
  */
-type Status = "idle" | "sending" | "sent" | "fallback";
+type Status = "idle" | "sending" | "sent" | "failed" | "fallback";
 
 export function ContactForm() {
-  const [values, setValues] = useState<Record<Field, string>>({
-    name: "",
-    email: "",
-    topic: TOPICS[0].value,
-    message: "",
-  });
+  const [values, setValues] = useState<Record<Field, string>>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [copied, setCopied] = useState(false);
   // Hidden from people, irresistible to bots. Submitted as `company`.
   const [honeypot, setHoneypot] = useState("");
+  const sentRef = useRef<HTMLHeadingElement>(null);
+
+  // The form is gone once the message is sent, so focus moves to what replaced it.
+  useEffect(() => {
+    if (status === "sent") sentRef.current?.focus();
+  }, [status]);
+
+  const hint = TOPICS.find((topic) => topic.value === values.topic)?.hint;
+  const remaining = LIMITS.message - values.message.length;
 
   const set = (field: Field) => (event: { target: { value: string } }) => {
     setValues((current) => ({ ...current, [field]: event.target.value }));
@@ -86,32 +110,71 @@ export function ContactForm() {
     }
 
     setStatus("sending");
+    setCopied(false);
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, company: honeypot }),
+        signal: AbortSignal.timeout(20_000),
       });
 
       if (response.ok) {
         setStatus("sent");
         return;
       }
+
+      const result = (await response.json().catch(() => null)) as { reason?: string } | null;
+
+      /*
+        No delivery key, so hand the message to the visitor's own mail app. That
+        silently does nothing on a desktop without one, which is why the panel
+        below also shows the address and a copy button.
+      */
+      if (result?.reason === "unconfigured") {
+        setStatus("fallback");
+        window.location.href = mailtoHref(values);
+        return;
+      }
     } catch {
-      // Offline, blocked, or the route is unreachable — handled the same way as
-      // a server that cannot deliver: fall back rather than lose the message.
+      // Offline, blocked or timed out: the same outcome as a refused send.
     }
 
-    /*
-      Delivery is not available, so the message goes back to the old route: open
-      the visitor's own mail client with everything prefilled. That silently does
-      nothing on a desktop with no mail app, which is why the fallback panel
-      below also shows the address and a copy button — the message is never
-      stranded with no way out.
-    */
-    setStatus("fallback");
-    window.location.href = mailtoHref(values);
+    setStatus("failed");
+  }
+
+  if (status === "sent") {
+    return (
+      <div className="card-surface flex h-full flex-col items-start justify-center rounded-xl p-6 md:p-10">
+        <span className="grid size-11 place-items-center rounded-full bg-accent-tint text-accent">
+          <Check aria-hidden strokeWidth={2} className="size-5" />
+        </span>
+        <h3
+          ref={sentRef}
+          tabIndex={-1}
+          className="mt-5 font-display text-2xl font-semibold tracking-tight outline-none"
+        >
+          Message sent
+        </h3>
+        <p className="prose-measure mt-2 text-[15px] leading-relaxed text-muted">
+          Thanks, {values.name.trim()}. It&apos;s in my inbox, and I&apos;ll reply to{" "}
+          <span className="break-all text-foreground">{values.email.trim()}</span>.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-7"
+          onClick={() => {
+            setValues((current) => ({ ...current, message: "" }));
+            setStatus("idle");
+          }}
+        >
+          Send another message
+        </Button>
+      </div>
+    );
   }
 
   return (
@@ -123,12 +186,13 @@ export function ContactForm() {
             name="name"
             type="text"
             autoComplete="name"
+            maxLength={LIMITS.name}
             placeholder="Your name"
             value={values.name}
             onChange={set("name")}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "name-error" : undefined}
-            className={clsx(fieldClass, errors.name && "border-accent")}
+            className={clsx(fieldClass, errors.name && invalidClass)}
           />
         </FormField>
 
@@ -138,55 +202,60 @@ export function ContactForm() {
             name="email"
             type="email"
             autoComplete="email"
+            maxLength={LIMITS.email}
             placeholder="you@example.com"
             value={values.email}
             onChange={set("email")}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-error" : undefined}
-            className={clsx(fieldClass, errors.email && "border-accent")}
+            className={clsx(fieldClass, errors.email && invalidClass)}
           />
         </FormField>
       </div>
 
-      <div className="mt-5">
-        <FormField id="topic" label="What's this about?">
-          <div className="relative">
-            <select
-              id="topic"
-              name="topic"
-              value={values.topic}
-              onChange={set("topic")}
-              className={clsx(fieldClass, "appearance-none pr-11")}
-            >
-              {TOPICS.map((topic) => (
-                <option key={topic.value} value={topic.value}>
-                  {topic.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              aria-hidden
-              strokeWidth={1.75}
-              className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"
-            />
-          </div>
-        </FormField>
-      </div>
+      {/* Real radio buttons, drawn as pills: every option visible, one tap. */}
+      <fieldset className="mt-6">
+        <legend className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+          What&apos;s this about?
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {TOPICS.map((topic) => (
+            <label key={topic.value} className="relative">
+              <input
+                type="radio"
+                name="topic"
+                value={topic.value}
+                checked={values.topic === topic.value}
+                onChange={set("topic")}
+                className="peer absolute inset-0 size-full opacity-0"
+              />
+              <span className="inline-flex h-10 items-center rounded-full border border-border px-4 text-[13.5px] text-muted transition-colors duration-200 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-foreground peer-hover:border-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                {topic.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="mt-5">
         <FormField id="message" label="Message" error={errors.message}>
           <textarea
             id="message"
             name="message"
-            rows={5}
-            placeholder="What do you need, and by when?"
+            rows={6}
+            maxLength={LIMITS.message}
+            placeholder={hint}
             value={values.message}
             onChange={set("message")}
             aria-invalid={Boolean(errors.message)}
             aria-describedby={errors.message ? "message-error" : undefined}
-            className={clsx(fieldClass, "resize-y", errors.message && "border-accent")}
+            className={clsx(fieldClass, "resize-y", errors.message && invalidClass)}
           />
         </FormField>
+        {/* Only worth showing once the limit is close. */}
+        {remaining <= 500 ? (
+          <p className="mt-2 text-right text-[12.5px] text-muted">{remaining} characters left</p>
+        ) : null}
       </div>
 
       {/*
@@ -209,31 +278,31 @@ export function ContactForm() {
 
       <div className="mt-7 flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send message"}
+          {status === "sending" ? "Sending…" : status === "failed" ? "Try again" : "Send message"}
           <Send aria-hidden strokeWidth={1.75} className="size-3.5" />
         </Button>
 
         <p aria-live="polite" className="text-[13px] text-muted">
-          {status === "sent"
-            ? "Sent — it's in my inbox. I'll reply to the address you gave."
-            : status === "sending"
-              ? "Sending…"
+          {status === "sending"
+            ? "This only takes a moment."
+            : status === "failed"
+              ? "That didn't send. Your message is still here, so you can try again."
               : status === "fallback"
                 ? "Opening your email app — send the draft there and it reaches me."
-                : "Goes straight to my inbox. I reply to everything."}
+                : "Goes straight to my inbox."}
         </p>
       </div>
 
       {/*
-        Only shown when delivery was unavailable. The mail-app hand-off is
-        invisible when no mail app is registered, so this is the escape hatch:
-        the exact message, ready to copy, next to the address to send it to.
+        A message is never stranded: whenever the site could not deliver it, this
+        offers the exact text to copy and the address to send it to.
       */}
-      {status === "fallback" ? (
+      {status === "failed" || status === "fallback" ? (
         <div className="mt-5 rounded-xl border border-border bg-accent-tint/40 p-5">
           <p className="text-[13.5px] leading-relaxed text-foreground">
-            If your email app did not open, nothing is lost — copy the message
-            and send it to{" "}
+            {status === "failed"
+              ? "If it keeps failing, copy the message and email it to"
+              : "If your email app did not open, nothing is lost — copy the message and send it to"}{" "}
             <a href={`mailto:${site.email}`} className="link-underline font-medium text-accent">
               {site.email}
             </a>
@@ -260,7 +329,7 @@ export function ContactForm() {
               href={mailtoHref(values)}
               className="link-underline text-[13px] font-medium text-accent"
             >
-              Try opening the email app again
+              {status === "failed" ? "Open it in my email app" : "Try opening the email app again"}
             </a>
           </div>
         </div>
@@ -284,7 +353,7 @@ function FormField({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+        className="mb-2 block font-mono text-[11px] uppercase tracking-[0.14em] text-muted"
       >
         {label}
       </label>
@@ -292,7 +361,7 @@ function FormField({
       {error ? (
         <p
           id={`${id}-error`}
-          className="mt-2 flex items-start gap-1.5 text-[12.5px] text-accent"
+          className="mt-2 flex items-start gap-1.5 text-[12.5px] text-red-600 dark:text-red-400"
         >
           <CircleAlert aria-hidden strokeWidth={2} className="mt-px size-3.5 shrink-0" />
           {error}

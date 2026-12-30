@@ -443,8 +443,7 @@ export const projects: Project[] = [
       "React + Vite frontend, React Native mobile app, Laravel backend",
       "Hybrid Job Fair QR system and automated DOLE reporting",
     ],
-    links: [],
-    linkNote: "In development — repository & live link coming soon",
+    links: [{ label: "Visit i-PESO", href: "https://ipeso.website" }],
   },
   {
     slug: "barangay-calbueg-ims",

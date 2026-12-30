@@ -79,7 +79,16 @@ export function Contact() {
                 ) : null}
               </ul>
 
-              <p className="mt-8 border-t border-border pt-6 text-[13.5px] leading-relaxed text-muted">
+              <div className="mt-8 border-t border-border pt-6">
+                <p className="text-[12.5px] text-muted">Helpful to include</p>
+                <ul className="mt-3 list-disc space-y-1.5 pl-4 text-[14px] leading-relaxed marker:text-accent">
+                  <li>What you need and who it is for</li>
+                  <li>Your deadline or start date</li>
+                  <li>Links or examples, if you have any</li>
+                </ul>
+              </div>
+
+              <p className="mt-6 border-t border-border pt-6 text-[13.5px] leading-relaxed text-muted">
                 I read everything that comes in and reply to anything real. If it is
                 urgent, email is the fastest way through.
               </p>

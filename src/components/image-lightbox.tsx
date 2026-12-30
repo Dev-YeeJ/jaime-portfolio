@@ -1,144 +1,203 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, type KeyboardEvent, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Maximize2, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { motion } from "framer-motion";
 import { EASE } from "@/components/motion";
 
-/**
- * A gallery tile that opens its own full-size view.
- *
- * The gallery grid is four columns wide on desktop, which leaves each tile
- * around 250px — fine for a logo, useless for a poster carrying twenty lines of
- * type. Without a way to enlarge, text-heavy pieces are shown but not readable,
- * so the lightbox is what makes this content legible rather than decoration.
- *
- * Modelled on `PdfModal` — same backdrop, same escape-to-close, same `EASE` —
- * with two deliberate differences: the keydown listener is mounted only while
- * the dialog is open (a gallery renders dozens of these, and dozens of idle
- * window listeners is a waste), and the dialog carries the ARIA roles that make
- * it announce as a dialog.
- */
-export function ImageLightbox({
-  src,
-  alt,
-  title,
-  ratio,
-  sizes,
-}: {
+export type LightboxItem = {
   src: string;
   alt: string;
-  /** Caption text, reused as the dialog's accessible name. */
   title: string;
+  category: string;
+  /** CSS aspect ratio, e.g. "5/6". */
   ratio: string;
-  sizes: string;
+};
+
+/**
+ * The `sizes` every gallery tile uses, whatever the filter. Sharing one value
+ * means the tile, the filtered view and the viewer's preview all ask for the
+ * same file, so it is already in the browser cache.
+ */
+export const TILE_SIZES = "(min-width: 1024px) 33vw, 50vw";
+
+/** Sideways travel, in px, before a touch counts as a swipe. */
+const SWIPE = 48;
+
+const controlClass =
+  "grid size-11 shrink-0 place-items-center rounded-full text-zinc-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
+/**
+ * The gallery's full-size view. Tiles are about 250px wide, which is too small
+ * to read a poster carrying twenty lines of type.
+ *
+ * One dialog serves the whole gallery, so a visitor can move between pieces
+ * with the buttons, the arrow keys or a swipe instead of closing and reopening.
+ * It is portalled to <body> because the tiles sit inside transformed elements,
+ * and a transform makes `position: fixed` relative to the tile. Mount it only
+ * while open; the gallery puts focus back on the tile when it closes.
+ */
+export function ImageLightbox({
+  items,
+  index,
+  onNavigate,
+  onClose,
+}: {
+  items: LightboxItem[];
+  index: number;
+  onNavigate: (index: number) => void;
+  onClose: () => void;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const item = items[index];
+  const many = items.length > 1;
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    // Both effects are gated on `isOpen`, so a closed tile costs nothing.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
+    const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
-
+    dialogRef.current?.focus();
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = overflow;
     };
-  }, [isOpen]);
+  }, []);
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-label={`View “${title}” full size`}
-        className="group/zoom relative block w-full"
-        style={{ aspectRatio: ratio }}
+  // Wraps at both ends.
+  const step = (by: number) => onNavigate((index + by + items.length) % items.length);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") onClose();
+    else if (many && event.key === "ArrowRight") step(1);
+    else if (many && event.key === "ArrowLeft") step(-1);
+    else if (event.key === "Tab") {
+      // Keep Tab inside the dialog: the page behind it is still in the DOM.
+      const buttons = [...(dialogRef.current?.querySelectorAll("button") ?? [])];
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === dialogRef.current)) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+  };
+
+  const onTouchStart = (event: TouchEvent) => {
+    // Two fingers is a pinch to zoom, not a swipe.
+    touchStart.current =
+      event.touches.length === 1
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
+  };
+
+  const onTouchEnd = (event: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || !many) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  };
+
+  const [w, h] = item.ratio.split("/").map(Number);
+
+  return createPortal(
+    <motion.div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Design piece, full size"
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: EASE }}
+      /*
+        Above the fixed nav (z-70) and its mobile overlay (z-80), below the
+        custom cursor (z-90) and the intro curtain (z-100).
+      */
+      className="fixed inset-0 z-[85] flex flex-col items-center justify-center gap-4 bg-black/85 p-4 outline-none backdrop-blur-sm sm:p-8"
+    >
+      <div
+        className="flex w-full max-w-5xl items-start justify-between gap-4"
+        onClick={(event) => event.stopPropagation()}
       >
-        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+        <div aria-live="polite" className="min-w-0 pt-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+            {item.category}
+          </p>
+          <p className="mt-1 text-[14px] leading-snug text-white">{item.title}</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className={controlClass}>
+          <X aria-hidden className="size-5" />
+        </button>
+      </div>
 
+      {/* Sized from the piece's own ratio, so it fits the screen with no bars. */}
+      <motion.div
+        key={item.src}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: EASE }}
+        className="relative overflow-hidden rounded-xl bg-white/5"
+        style={{ aspectRatio: item.ratio, width: `min(100%, 64rem, calc(72dvh * ${w / h}))` }}
+        onClick={(event) => event.stopPropagation()}
+      >
         {/*
-          The affordance has to be visual, not a cursor change: the custom
-          cursor sets `cursor: none !important` while mounted, so a
-          `cursor-zoom-in` here would never be seen.
+          The tile's own image, already loaded, shows until the full size covers
+          it. It carries the alt text: if only the full size fails to load, the
+          browser would print that text over a perfectly good preview.
         */}
-        <span
-          aria-hidden
-          className="absolute inset-0 flex items-center justify-center bg-zinc-950/45 opacity-0 transition-opacity duration-300 group-hover/zoom:opacity-100 group-focus-visible/zoom:opacity-100"
-        >
-          <Maximize2 strokeWidth={2} className="size-5 text-white" />
-        </span>
-      </button>
+        <Image
+          src={item.src}
+          alt={item.alt}
+          fill
+          sizes={TILE_SIZES}
+          loading="eager"
+          className="object-contain"
+        />
+        <Image
+          src={item.src}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 1024px, 92vw"
+          className="object-contain"
+        />
+      </motion.div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            /*
-              Above the fixed nav (z-70) and its mobile overlay (z-80), below
-              the custom cursor (z-90) and the intro curtain (z-100). At the
-              Tailwind default z-50 the nav bar paints straight over the
-              dialog's header and eats the close button.
-            */
-            className="fixed inset-0 z-[85] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm sm:p-8"
-            onClick={() => setIsOpen(false)}
+      {many ? (
+        <div className="flex items-center gap-3" onClick={(event) => event.stopPropagation()}>
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            aria-label="Previous piece"
+            className={controlClass}
           >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={title}
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className="relative flex max-h-full w-full max-w-4xl flex-col gap-3"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <p className="text-[13px] leading-snug text-white/85">{title}</p>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Close"
-                  autoFocus
-                  className="-mt-1.5 shrink-0 rounded-full p-2 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-
-              {/*
-                `object-contain` inside a ratio box, rather than a bare ratio
-                box, because the gallery mixes 5:6 posters with a 3:2
-                tarpaulin: when `max-h` clamps the height the box stops
-                matching the file, and contain keeps the piece whole instead of
-                cropping it.
-              */}
-              <div
-                className="relative max-h-[80vh] w-full overflow-hidden rounded-xl bg-zinc-950/60"
-                style={{ aspectRatio: ratio }}
-              >
-                <Image
-                  src={src}
-                  alt={alt}
-                  fill
-                  sizes="(min-width: 896px) 896px, 92vw"
-                  className="object-contain"
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            <ChevronLeft aria-hidden className="size-5" />
+          </button>
+          <p className="min-w-16 text-center font-mono text-[12px] text-zinc-300">
+            {index + 1} / {items.length}
+          </p>
+          <button
+            type="button"
+            onClick={() => step(1)}
+            aria-label="Next piece"
+            className={controlClass}
+          >
+            <ChevronRight aria-hidden className="size-5" />
+          </button>
+        </div>
+      ) : null}
+    </motion.div>,
+    document.body,
   );
 }
