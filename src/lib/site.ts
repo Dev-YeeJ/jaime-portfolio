@@ -15,12 +15,11 @@ export const site = {
   // Cloudflare dashboard -> Web Analytics -> add a site -> copy the token.
   analyticsToken: "",
 
-  // [ ] Add the LinkedIn profile URL here — it is referenced by the nav,
-  // the contact card and the footer, and those links stay hidden until it is set.
-  linkedin: "",
+  // Shown on the contact card and in the footer. Empty hides the link.
+  linkedin: "https://www.linkedin.com/in/jaime-yee29/",
 
-  // [ ] Add the GitHub profile URL here (same behaviour as `linkedin`).
-  github: "",
+  // Shown in the footer. Empty hides the link.
+  github: "https://github.com/Dev-YeeJ",
 
   // [ ] Drop the exported PDF at `public/resume.pdf`, then set this to
   // "/resume.pdf". Every resume link stays hidden while it is empty.

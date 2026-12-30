@@ -30,7 +30,6 @@ to find every one of them in place.
 
 | Where | What |
 | --- | --- |
-| `src/lib/site.ts` | `linkedin` and `github` URLs. The social buttons and the contact card's LinkedIn row appear automatically once these are non-empty. |
 | `src/lib/content.ts` → `projects` | The Petsy landing page URL and the Captura prototype link. A link button only renders when its `href` is non-empty, so nothing links to nowhere in the meantime. |
 | `src/lib/content.ts` → `experience` | The VA client name, dates and measurable results; notable graphic design clients or pieces. |
 | `src/lib/content.ts` → `testimonials` | Three real quotes. Each card appears once its `quote`, `name` and `role` are set; the section is hidden until then. |

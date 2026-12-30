@@ -188,7 +188,6 @@ exists to prevent.
 
 - `public/resume.pdf` — the file does not exist yet, so every resume link is
   hidden. Add it, then set `resumeHref` in `src/lib/site.ts`.
-- `linkedin` and `github` in `src/lib/site.ts` — those links stay hidden until set.
 - Image placeholders on project cards, and gallery slots in `src/lib/content.ts`
   labelled `[ ]`. Empty gallery slots are not shown on the site.
 - Three testimonials. The section is hidden until at least one is filled in.
