@@ -456,8 +456,15 @@ export const projects: Project[] = [
     lane: "build",
     status: "Shipped",
     featured: true,
-    imageLabel: "[ ] Barangay IMS — Captain dashboard screenshot",
+    imageLabel: "Barangay IMS — role dashboards loop",
     imageRatio: "16/10",
+    video: {
+      mp4: "/projects/ibmis-loop.mp4",
+      webm: "/projects/ibmis-loop.webm",
+      poster: "/projects/ibmis-poster.jpg",
+      alt:
+        "Looping tour of the Barangay Calbueg system using sample data: the Captain dashboard, dashboards for the Secretary, Health, Treasurer, Kagawad and SK roles, and a barangay clearance request moving from pending to completed.",
+    },
     highlights: [
       "Eight role-scoped dashboards behind one auth system",
       "Document requests, issuance and blotter reports end to end",
