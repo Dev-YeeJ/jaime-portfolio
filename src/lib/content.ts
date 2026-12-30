@@ -692,6 +692,20 @@ const allDesignCategories: DesignCategory[] = [
           "Light grey banner with “Happy Teachers Day” in brush script and bold capitals, above a group arrangement of faculty members in formal Filipino attire.",
       },
       {
+        label: "JITS — Sports Festival 2026 medalists",
+        ratio: "2/1",
+        src: "/design/social/jits-sports-festival-2026.jpg",
+        alt:
+          "Dark banner with “Sports Festival Medalist 2026” in heavy white italics, split around a tall glass and gold trophy marked first runner-up. A faceted panther face fills the background.",
+      },
+      {
+        label: "JITS — Bayanihan sa Unibersidad, Year 5",
+        ratio: "2/1",
+        src: "/design/social/jits-bayanihan-year-5.jpg",
+        alt:
+          "Banner for the campus clean-up drive “Bayanihan sa Unibersidad para sa Malinis na Pasilidad, Year 5”. The title sits on tilted black and white labels over a faded collage of students and staff cleaning the campus.",
+      },
+      {
         label: "JITS — member birthday greeting",
         ratio: "1/1",
         src: "/design/social/jits-birthday.jpg",
