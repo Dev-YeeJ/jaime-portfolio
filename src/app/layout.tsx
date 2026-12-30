@@ -71,6 +71,14 @@ sessionStorage.setItem("jy-intro","1");
 if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 d.setAttribute("data-intro","play");}catch(e){}})();`;
 
+/**
+ * On Cloudflare, pages rendered per request (`/design`) ship the next-themes
+ * inline script with calls to `__name`, a bundler helper that exists in the
+ * Worker but not in the browser. The script threw, so dark-mode visitors saw a
+ * light flash until React caught up. This defines the helper before it runs.
+ */
+const nameShim = `window.__name=window.__name||function(f){return f};`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -79,7 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${anton.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        <script dangerouslySetInnerHTML={{ __html: nameShim + introScript }} />
 
         {/*
           Scroll-triggered reveals render their hidden state into the HTML, so

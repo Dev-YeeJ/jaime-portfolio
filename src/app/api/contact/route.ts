@@ -1,3 +1,4 @@
+import { contactEmailHtml, contactEmailText } from "@/lib/contact-email";
 import { site } from "@/lib/site";
 
 /**
@@ -86,6 +87,8 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, reason: "unconfigured" }, { status: 503 });
   }
 
+  const content = { name, email, topic, message, siteUrl: site.url };
+
   try {
     const response = await fetch(API, {
       method: "POST",
@@ -99,7 +102,9 @@ export async function POST(request: Request) {
         // Replying goes straight back to the sender rather than to the relay.
         reply_to: email,
         subject: `${topic} — ${name}`,
-        text: [message, "", "—", name, email, `Sent from ${site.url}`].join("\n"),
+        html: contactEmailHtml(content),
+        // For mail clients that do not show HTML.
+        text: contactEmailText(content),
       }),
     });
 
