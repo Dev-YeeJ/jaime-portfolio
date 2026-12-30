@@ -191,4 +191,4 @@ exists to prevent.
 - `linkedin` and `github` in `src/lib/site.ts` — those links stay hidden until set.
 - Image placeholders on project cards, and gallery slots in `src/lib/content.ts`
   labelled `[ ]`. Empty gallery slots are not shown on the site.
-- Three testimonial cards, rendered as visible "awaiting quote" placeholders.
+- Three testimonials. The section is hidden until at least one is filled in.

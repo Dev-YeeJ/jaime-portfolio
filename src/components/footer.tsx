@@ -61,13 +61,7 @@ export function Footer() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              // [ ] Add site.linkedin and site.github in src/lib/site.ts and the
-              // social buttons appear here automatically.
-              <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                [ ] Social links pending
-              </p>
-            )}
+            ) : null}
           </div>
 
           <nav aria-label="Footer">

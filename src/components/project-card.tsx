@@ -38,7 +38,8 @@ export function ProjectCard({ project, className }: { project: Project; classNam
           </div>
         ) : (
           <ImagePlaceholder
-            label={project.imageLabel}
+            // "[ ]" labels are notes to self about a missing asset, not captions.
+            label={project.imageLabel.startsWith("[ ]") ? undefined : project.imageLabel}
             ratio={project.imageRatio}
             className="rounded-none border-0"
             captionInside

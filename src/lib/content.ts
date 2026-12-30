@@ -844,9 +844,9 @@ export const designCategories: DesignCategory[] = allDesignCategories
 /* -------------------------------------------------------------------------- */
 
 /**
- * These render as visible "awaiting quote" cards on purpose — no invented
- * praise, and no forgetting to replace them. Fill in `quote`, `name` and `role`
- * and the card switches to its finished state automatically.
+ * No invented praise. A card appears once `quote` and `name` are filled in (add
+ * `role` too), and the section stays hidden until at least one is. `prompt` is a
+ * note on who to ask and is never shown.
  */
 export type Testimonial = {
   id: string;

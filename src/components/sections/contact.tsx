@@ -50,9 +50,9 @@ export function Contact() {
                   </p>
                 </li>
 
-                <li>
-                  <p className="mb-1 text-[12.5px] text-muted">LinkedIn</p>
-                  {site.linkedin ? (
+                {site.linkedin ? (
+                  <li>
+                    <p className="mb-1 text-[12.5px] text-muted">LinkedIn</p>
                     <a
                       href={site.linkedin}
                       target="_blank"
@@ -61,13 +61,8 @@ export function Contact() {
                     >
                       View profile
                     </a>
-                  ) : (
-                    // [ ] Set site.linkedin in src/lib/site.ts.
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                      [ ] Profile URL
-                    </p>
-                  )}
-                </li>
+                  </li>
+                ) : null}
 
                 {site.resumeHref ? (
                   <li>
