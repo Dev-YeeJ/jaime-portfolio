@@ -312,7 +312,7 @@ export type Role = {
 export const experience: Role[] = [
   {
     title: "Virtual Assistant (Freelance)",
-    org: "Nexus Digital Management (Mockup)",
+    org: "Nexus Digital Management",
     period: "Jan 2023 – Dec 2023",
     lane: "support",
     points: [
@@ -333,7 +333,7 @@ export const experience: Role[] = [
   {
     title: "Public Relations Officer",
     org: "Junior Information Technology Society (JITS)",
-    period: "August 2026 – present",
+    period: "August 2025 – present",
     lane: "support",
     points: [
       "Handles announcements, event promotion, and communication between the org and its members.",

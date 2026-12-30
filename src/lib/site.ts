@@ -21,9 +21,9 @@ export const site = {
   // Shown in the footer. Empty hides the link.
   github: "https://github.com/Dev-YeeJ",
 
-  // [ ] Drop the exported PDF at `public/resume.pdf`, then set this to
-  // "/resume.pdf". Every resume link stays hidden while it is empty.
-  resumeHref: "",
+  // The file is `public/resume.pdf`; replace it to update the resume. Empty
+  // hides every resume link.
+  resumeHref: "/resume.pdf",
 } as const;
 
 export const navLinks = [

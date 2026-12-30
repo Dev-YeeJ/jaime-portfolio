@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { Check, CircleAlert, Send } from "lucide-react";
 import clsx from "clsx";
 import { site } from "@/lib/site";
@@ -75,6 +82,8 @@ function mailtoHref(values: Record<Field, string>) {
  */
 type Status = "idle" | "sending" | "sent" | "failed" | "fallback";
 
+const noopSubscribe = () => () => {};
+
 export function ContactForm() {
   const [values, setValues] = useState<Record<Field, string>>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -83,6 +92,28 @@ export function ContactForm() {
   // Hidden from people, irresistible to bots. Submitted as `company`.
   const [honeypot, setHoneypot] = useState("");
   const sentRef = useRef<HTMLHeadingElement>(null);
+  // False until the page's scripts take over. Sending before then would be a
+  // plain browser submit: the page reloads and the message lands in the URL.
+  const ready = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Anything typed before the scripts loaded is only in the page, not in state,
+  // and the next render would wipe it. Copy it into state first.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const typed = new FormData(form);
+    setValues((current) => ({
+      name: String(typed.get("name") ?? current.name),
+      email: String(typed.get("email") ?? current.email),
+      topic: String(typed.get("topic") ?? current.topic),
+      message: String(typed.get("message") ?? current.message),
+    }));
+  }, []);
 
   // The form is gone once the message is sent, so focus moves to what replaced it.
   useEffect(() => {
@@ -178,7 +209,12 @@ export function ContactForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="card-surface relative rounded-xl p-6 md:p-8">
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={handleSubmit}
+      className="card-surface relative rounded-xl p-6 md:p-8"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField id="name" label="Name" error={errors.name}>
           <input
@@ -277,7 +313,7 @@ export function ContactForm() {
       </div>
 
       <div className="mt-7 flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={status === "sending"}>
+        <Button type="submit" disabled={!ready || status === "sending"}>
           {status === "sending" ? "Sending…" : status === "failed" ? "Try again" : "Send message"}
           <Send aria-hidden strokeWidth={1.75} className="size-3.5" />
         </Button>

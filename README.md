@@ -23,7 +23,7 @@ to find every one of them in place.
 
 | File | Used by |
 | --- | --- |
-| `public/resume.pdf` | The Resume button in the nav, the footer, the contact card, and the experience page. All four stay hidden until `resumeHref` in `src/lib/site.ts` is set to `/resume.pdf`. |
+| `public/resume.pdf` | The Resume button in the nav, the footer, the contact card, and the experience page. Replace the file to update it, and leave the phone number out: anyone can download it. Emptying `resumeHref` in `src/lib/site.ts` hides all four. |
 | A hero portrait | `src/components/sections/hero.tsx` — a 4:5 slot is reserved. |
 
 ### Values to fill in
