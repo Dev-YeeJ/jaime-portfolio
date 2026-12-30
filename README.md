@@ -23,7 +23,7 @@ to find every one of them in place.
 
 | File | Used by |
 | --- | --- |
-| `public/resume.pdf` | The Resume button in the nav, the footer, the contact card, and the experience page. All four already point here. |
+| `public/resume.pdf` | The Resume button in the nav, the footer, the contact card, and the experience page. All four stay hidden until `resumeHref` in `src/lib/site.ts` is set to `/resume.pdf`. |
 | A hero portrait | `src/components/sections/hero.tsx` — a 4:5 slot is reserved. |
 
 ### Values to fill in
@@ -48,6 +48,18 @@ drop-in swap:
 // after — no layout change
 <Image src="/work/petsy.png" alt="Petsy storefront" fill
        sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+```
+
+Project cards can also play a silent looping video. Put the files in
+`public/projects/` and set `video` on the project in `src/lib/content.ts`:
+
+```ts
+video: {
+  mp4: "/projects/ipeso-loop.mp4",
+  webm: "/projects/ipeso-loop.webm", // optional
+  poster: "/projects/ipeso-poster.jpg",
+  alt: "What the clip shows, in one sentence",
+},
 ```
 
 The design gallery's slots are listed in `designCategories` in

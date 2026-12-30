@@ -385,6 +385,17 @@ export const education = {
 
 export type ProjectLink = { label: string; href: string };
 
+/** A silent looping clip. Paths are under /public. */
+export type ProjectVideoSource = {
+  mp4: string;
+  /** Offered first when present, because it is usually the smaller file. */
+  webm?: string;
+  /** Shown before playback, and instead of it for reduced motion. */
+  poster: string;
+  /** Describes what the clip shows, for screen readers. */
+  alt: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -402,6 +413,8 @@ export type Project = {
   linkNote?: string;
   /** Optional Lottie animation JSON file path to use instead of image. */
   lottieSrc?: string;
+  /** Optional looping video. Takes priority over `lottieSrc`. */
+  video?: ProjectVideoSource;
 };
 
 export const projects: Project[] = [
@@ -416,8 +429,15 @@ export const projects: Project[] = [
     lane: "build",
     status: "In progress",
     featured: true,
-    imageLabel: "[ ] i-PESO — dashboard or app mockups",
+    imageLabel: "i-PESO — product loop",
     imageRatio: "16/10",
+    video: {
+      mp4: "/projects/ipeso-loop.mp4",
+      webm: "/projects/ipeso-loop.webm",
+      poster: "/projects/ipeso-poster.jpg",
+      alt:
+        "Looping tour of i-PESO: a map of nearby jobs, a 72% match on a mobile application, a QR pass being scanned for a job fair, and the PESO analytics dashboard.",
+    },
     highlights: [
       "AI/skill-based job matching and ATS/Kanban recruitment",
       "React + Vite frontend, React Native mobile app, Laravel backend",
@@ -445,9 +465,6 @@ export const projects: Project[] = [
       "Health, medicine, finance and project monitoring modules",
     ],
     links: [],
-    // [ ] Confirm whether this is actively deployed and in use, then either add a
-    // live link above or delete this note.
-    linkNote: "[ ] Confirm deployment status",
   },
   {
     slug: "automated-event-photobooth",
@@ -455,13 +472,20 @@ export const projects: Project[] = [
     summary:
       "A dual-screen photobooth that shoots, brands, uploads and hands back a QR code — offline-tolerant by design.",
     description:
-      "A Python desktop application that runs a live event photobooth across two screens at once: an operator console and a guest-facing display. It captures a four-photo sequence automatically, composites the results onto a branded layout, syncs to the cloud through a retry queue that survives a dropped connection, and returns the finished set to the guest as a QR code. Layout and branding are driven by a JSON config, so a new event is a config change rather than a code change.",
+      "A Python desktop application that runs a live event photobooth across two screens at once: an operator console and a guest-facing display. It captures a three-photo sequence automatically, composites the results onto a branded layout, syncs to the cloud through a retry queue that survives a dropped connection, and returns the finished set to the guest as a QR code. Layout and branding are driven by a JSON config, so a new event is a config change rather than a code change.",
     stack: ["Python", "OpenCV", "CustomTkinter", "Cloudflare R2", "Google Drive API"],
     lane: "build",
     status: "Shipped",
     featured: true,
-    imageLabel: "[ ] Photobooth — demo GIF or video of the capture sequence",
+    imageLabel: "Photobooth — capture sequence loop",
     imageRatio: "16/10",
+    video: {
+      mp4: "/projects/photobooth-loop.mp4",
+      webm: "/projects/photobooth-loop.webm",
+      poster: "/projects/photobooth-poster.jpg",
+      alt:
+        "Looping demo of the photobooth using a panther mascot: a countdown on the operator and guest screens, three automatic shots, a branded photo strip, and a QR code that sends the strip to a phone.",
+    },
     highlights: [
       "Dual-screen operator console and guest display",
       "Offline-first cloud sync with a retry queue",
@@ -545,13 +569,16 @@ export const featuredProjects = projects.filter((p) => p.featured);
 export type DesignItem = {
   /**
    * The caption under the tile. A leading "[ ]" marks a slot still waiting on
-   * its asset, so an unfinished gallery documents its own to-do list.
+   * its asset. Those slots are a to-do list for this file only: visitors never
+   * see them, because `designCategories` leaves out anything without a `src`.
    */
   label: string;
   /** CSS aspect-ratio of the slot, e.g. "5/6", "3/2". */
   ratio: string;
-  /** Path under /public. Without it the slot renders as a labelled placeholder. */
+  /** Path under /public. Without it the piece stays out of the gallery. */
   src?: string;
+  /** Keeps a finished piece out of the gallery until it is fixed or cleared. */
+  hidden?: boolean;
   /**
    * Screen-reader description, required whenever `src` is set: `label` is a
    * caption written for someone who can already see the piece, which makes it
@@ -570,7 +597,7 @@ export type DesignCategory = {
 export const designIntro =
   "A selection of UI/UX, branding, and visual design work across categories — built in Figma, Photoshop, Illustrator, Canva, and Blender.";
 
-export const designCategories: DesignCategory[] = [
+const allDesignCategories: DesignCategory[] = [
   {
     id: "campaign",
     name: "Campaign Posters",
@@ -609,6 +636,23 @@ export const designCategories: DesignCategory[] = [
         alt:
           "Landscape campaign tarpaulin for Team Renz. Seven candidates in matching blue polos stand across a blue background, each with a name plate and the seat they are running for — one for SK Chairman, six for SK Kagawad — beneath an acrostic slogan spelling RENZ and a repeated “VOTE!” band along the bottom.",
       },
+      {
+        label: "Bantug Mobile Legends Tournament — event poster, 2023",
+        ratio: "2/3",
+        src: "/design/posters/bantug-ml-tournament.jpg",
+        // Shows a private address and a personal account. The file is in
+        // design-source/unpublished; blur those, move it back, drop `hidden`.
+        hidden: true,
+        alt:
+          "Blue event poster for the Bantug Mobile Legends tournament on August 27, 2023. The organisers in matching blue polos stand above the game logo, flanked by game characters, with the schedule and the first to third place prizes set out below.",
+      },
+      {
+        label: "SULAT — short film poster",
+        ratio: "3/4",
+        src: "/design/posters/sulat-short-film.jpg",
+        alt:
+          "Black film poster. A face emerges from repeated words including anxiety, grief, stress and trauma, while two hands below hold a paper bearing the title “SULAT”. The cast is listed at the top, with “Short film by Group 7” at the bottom.",
+      },
       { label: "[ ] Tarpaulin — Cluster VI Technolympics 2023 (Champion)", ratio: "3/4" },
       { label: "[ ] Tarpaulin — Division Technolympics 2023 (2nd Place)", ratio: "3/4" },
       { label: "[ ] JITS event poster", ratio: "3/4" },
@@ -616,13 +660,78 @@ export const designCategories: DesignCategory[] = [
     ],
   },
   {
+    id: "social",
+    name: "Social Media Graphics",
+    blurb: "Greetings, congratulations, and announcements made for the feed.",
+    items: [
+      {
+        label: "JITS — congratulations graduates, Batch 2026",
+        ratio: "2/1",
+        src: "/design/social/jits-graduates-2026.jpg",
+        alt:
+          "Black and gold banner reading “Congratulations graduates”. Eight BS Information Technology graduates in academic dress stand in a row above the line “The JITS family is so proud of you all!”.",
+      },
+      {
+        label: "JITS — IT Skills Olympics congratulations",
+        ratio: "2/1",
+        src: "/design/social/jits-it-skills-olympics.jpg",
+        alt:
+          "Blue banner headed “Congratulations!” with gold confetti. A large student delegation stands together holding a red Urdaneta City University flag above the IT Skills Olympics title.",
+      },
+      {
+        label: "JITS — Happy Teachers’ Day",
+        ratio: "2/1",
+        src: "/design/social/jits-teachers-day.jpg",
+        alt:
+          "Light grey banner with “Happy Teachers Day” in brush script and bold capitals, above a group arrangement of faculty members in formal Filipino attire.",
+      },
+      {
+        label: "JITS — member birthday greeting",
+        ratio: "1/1",
+        src: "/design/social/jits-birthday.jpg",
+        alt:
+          "Square birthday graphic. A student adjusting a pair of glasses appears in colour in front of three black-and-white portraits, above “Happy Birthday John Lorden” in gold.",
+      },
+      {
+        label: "SK Barangay Bantug — educational assistance announcement",
+        ratio: "2/1",
+        src: "/design/social/sk-educational-assistance.jpg",
+        // "Distribution" is misspelled in the artwork. The file is in
+        // design-source/unpublished; re-export it, move it back, drop `hidden`.
+        hidden: true,
+        alt:
+          "Blue banner from the Sangguniang Kabataan of Barangay Bantug. A gold panel announces the distribution of educational assistance over a collage of blue-tinted event photos.",
+      },
+    ],
+  },
+  {
     id: "web",
     name: "Web Design",
     blurb: "Page layouts and interface design for the browser.",
     items: [
+      {
+        label: "Petsy — landing page, hero",
+        ratio: "1920/1692",
+        src: "/design/web/petsy-hero.jpg",
+        alt:
+          "Petsy landing page hero headed “Petsy Meets Convenience”, with a hand holding a phone that shows the Petsy storefront above a green-to-navy panel.",
+      },
+      {
+        label: "Petsy — landing page, how it works",
+        ratio: "1920/1692",
+        src: "/design/web/petsy-how-it-works.jpg",
+        alt:
+          "“How It Works” section of the Petsy landing page: three illustrated steps, explore and select, complete your order, and enjoy fast delivery, above a panel with app store badges.",
+      },
+      {
+        label: "Petsy — landing page, why Petsy",
+        ratio: "1920/1692",
+        src: "/design/web/petsy-why.jpg",
+        alt:
+          "“Why Petsy?” section of the Petsy landing page: a navy “Discover. Enjoy. Shop.” block beside a green description, above angled phones showing the app’s screens.",
+      },
       { label: "[ ] WEB-DEV-YEE — homepage layout", ratio: "16/10" },
       { label: "[ ] Barangay IMS — dashboard UI", ratio: "16/10" },
-      { label: "[ ] Petsy — landing page", ratio: "16/10" },
     ],
   },
   {
@@ -630,6 +739,20 @@ export const designCategories: DesignCategory[] = [
     name: "UI/UX Design",
     blurb: "Flows, wireframes, and high-fidelity product screens.",
     items: [
+      {
+        label: "Captura — onboarding, welcome",
+        ratio: "6/13",
+        src: "/design/uiux/captura-onboarding-welcome.jpg",
+        alt:
+          "Mobile onboarding screen on deep blue headed “Welcome To Captura Studio”, with a camera in a circular frame, icons for photography, videography and packages, and a “Start Exploring” button.",
+      },
+      {
+        label: "Captura — onboarding, features",
+        ratio: "6/13",
+        src: "/design/uiux/captura-onboarding-features.jpg",
+        alt:
+          "Mobile onboarding screen headed “Everything You Need”, with four sample photos, three feature cards for easy booking, expert team and quality guaranteed, and a “Get Started” button.",
+      },
       { label: "[ ] Captura — booking flow screens", ratio: "4/5" },
       { label: "[ ] Petsy — storefront screens", ratio: "4/5" },
       { label: "[ ] Petsy — admin dashboard screens", ratio: "4/5" },
@@ -641,8 +764,21 @@ export const designCategories: DesignCategory[] = [
     name: "Layout Design",
     blurb: "Print and publication work set for real output.",
     items: [
+      {
+        label: "Bantug Mobile Legends Tournament — award certificate",
+        ratio: "3/2",
+        src: "/design/layout/bantug-ml-certificate.jpg",
+        alt:
+          "Landscape certificate of recognition for first place in the Barangay Bantug Mobile Legends tournament, set on blue with ornate gold corners and the game logo behind the text.",
+      },
+      {
+        label: "UCU BSIT — lanyard design",
+        ratio: "1414/2000",
+        src: "/design/layout/ucu-bsit-lanyard.jpg",
+        alt:
+          "Navy lanyard with light blue circuit and chevron details, lettered “Urdaneta City University” on one strap and “Bachelor of Science in Information Technology, BSIT” on the other.",
+      },
       { label: "[ ] Publication spread — [ ] title", ratio: "4/3" },
-      { label: "[ ] Program / certificate layout", ratio: "4/3" },
       { label: "[ ] Infographic layout", ratio: "4/3" },
     ],
   },
@@ -661,8 +797,20 @@ export const designCategories: DesignCategory[] = [
     name: "Logo & Brand Design",
     blurb: "Marks, wordmarks, and the small systems around them.",
     items: [
-      { label: "[ ] Logo — [ ] client name", ratio: "1/1" },
-      { label: "[ ] Logo — [ ] client name", ratio: "1/1" },
+      {
+        label: "Kasti Fam Corporation — logo",
+        ratio: "1/1",
+        src: "/design/logos/kasti-fam.jpg",
+        alt:
+          "Kasti Fam Corporation logo: a large K and F in two greens, with a house roofline and window cut into the space between them, above the company name.",
+      },
+      {
+        label: "Captura — brand mark",
+        ratio: "1/1",
+        src: "/design/logos/captura-mark.png",
+        alt:
+          "Captura brand mark: a letter C in silver and blue, shaped like a camera body around a glossy blue lens.",
+      },
       { label: "[ ] Wordmark — [ ] client name", ratio: "1/1" },
       { label: "[ ] Brand mark exploration sheet", ratio: "1/1" },
     ],
@@ -679,6 +827,17 @@ export const designCategories: DesignCategory[] = [
     ],
   },
 ];
+
+/**
+ * What the site shows: finished pieces only, and no category without one. Every
+ * count on the site is taken from this list, so empty slots are never counted.
+ */
+export const designCategories: DesignCategory[] = allDesignCategories
+  .map((category) => ({
+    ...category,
+    items: category.items.filter((item) => item.src && !item.hidden),
+  }))
+  .filter((category) => category.items.length > 0);
 
 /* -------------------------------------------------------------------------- */
 /*  Testimonials                                                               */

@@ -3,6 +3,7 @@ import clsx from "clsx";
 import type { Project } from "@/lib/content";
 import { ImagePlaceholder } from "@/components/image-placeholder";
 import { LottiePlayer } from "@/components/lottie-player";
+import { ProjectVideo } from "@/components/project-video";
 import { StatusBadge, Tag } from "@/components/ui";
 
 export function ProjectCard({ project, className }: { project: Project; className?: string }) {
@@ -21,7 +22,14 @@ export function ProjectCard({ project, className }: { project: Project; classNam
           Swap for <Image src={…} alt={…} fill sizes="(min-width:1024px) 33vw, 100vw"
           className="object-cover" /> — the frame already owns the ratio.
         */}
-        {project.lottieSrc ? (
+        {project.video ? (
+          <div
+            className="relative w-full overflow-hidden bg-accent-tint"
+            style={{ aspectRatio: project.imageRatio }}
+          >
+            <ProjectVideo video={project.video} title={project.title} />
+          </div>
+        ) : project.lottieSrc ? (
           <div
             className="relative w-full overflow-hidden bg-transparent"
             style={{ aspectRatio: project.imageRatio }}

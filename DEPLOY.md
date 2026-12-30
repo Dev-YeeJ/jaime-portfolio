@@ -186,9 +186,9 @@ exists to prevent.
 
 ## Still outstanding
 
-- `public/resume.pdf` — the Resume button in the nav points at it; the file does
-  not exist yet.
+- `public/resume.pdf` — the file does not exist yet, so every resume link is
+  hidden. Add it, then set `resumeHref` in `src/lib/site.ts`.
 - `linkedin` and `github` in `src/lib/site.ts` — those links stay hidden until set.
-- Image placeholders across projects and the design gallery, each labelled `[ ]`
-  with what belongs there.
+- Image placeholders on project cards, and gallery slots in `src/lib/content.ts`
+  labelled `[ ]`. Empty gallery slots are not shown on the site.
 - Three testimonial cards, rendered as visible "awaiting quote" placeholders.

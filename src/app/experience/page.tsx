@@ -42,21 +42,25 @@ export default function ExperiencePage() {
       <PageHeader
         eyebrow="Experience"
         title="The full record — roles, services and skills"
-        description="This page is the resume. The PDF is the same thing in a file, for anyone who needs one to attach."
+        description={
+          site.resumeHref
+            ? "This page is the resume. The PDF is the same thing in a file, for anyone who needs one to attach."
+            : "This page is the resume."
+        }
       >
-        <div className="mt-8">
-          {/* [ ] Add public/resume.pdf. The link is already wired to it.
-              A plain anchor, not next/link — the target is a static file, not a route. */}
-          <a
-            href={site.resumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClass()}
-          >
-            <Download aria-hidden strokeWidth={1.75} className="size-3.5" />
-            Download PDF resume
-          </a>
-        </div>
+        {site.resumeHref ? (
+          <div className="mt-8">
+            <a
+              href={site.resumeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass()}
+            >
+              <Download aria-hidden strokeWidth={1.75} className="size-3.5" />
+              Download PDF resume
+            </a>
+          </div>
+        ) : null}
       </PageHeader>
 
       {/* ------------------------------------------------------------------ */}

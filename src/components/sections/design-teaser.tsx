@@ -8,7 +8,7 @@ import { ButtonLink, Section, SectionHeading } from "@/components/ui";
 
 // A teaser of the gallery's shape, not a second copy of it: one tile per
 // category, each linking straight to that filter on /design.
-const TEASER = ["campaign", "uiux", "logo", "3d"];
+const TEASER = ["campaign", "uiux", "logo", "web"];
 
 /** The category's own first real asset, or nothing if it is still all slots. */
 const coverFor = (category: DesignCategory) =>

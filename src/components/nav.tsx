@@ -176,15 +176,16 @@ export function Nav() {
             <div className="ml-auto flex items-center gap-1.5">
               <ThemeToggle />
 
-              {/* [ ] Point this at the real file by dropping resume.pdf into /public. */}
-              <a
-                href={site.resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-[13px] font-medium text-accent-foreground transition-colors duration-300 hover:bg-accent-deep"
-              >
-                Resume
-              </a>
+              {site.resumeHref ? (
+                <a
+                  href={site.resumeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-[13px] font-medium text-accent-foreground transition-colors duration-300 hover:bg-accent-deep"
+                >
+                  Resume
+                </a>
+              ) : null}
 
               <button
                 ref={triggerRef}
@@ -254,14 +255,16 @@ export function Nav() {
             </nav>
 
             <div className="container-page flex items-center gap-3 pb-10">
-              <a
-                href={site.resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-accent text-sm font-medium text-accent-foreground"
-              >
-                Resume
-              </a>
+              {site.resumeHref ? (
+                <a
+                  href={site.resumeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-accent text-sm font-medium text-accent-foreground"
+                >
+                  Resume
+                </a>
+              ) : null}
               <ThemeToggle className="size-12 border border-border" />
             </div>
           </motion.div>

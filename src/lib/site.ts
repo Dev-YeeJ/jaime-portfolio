@@ -22,9 +22,9 @@ export const site = {
   // [ ] Add the GitHub profile URL here (same behaviour as `linkedin`).
   github: "",
 
-  // [ ] Drop the exported PDF at `public/resume.pdf`. The button is already wired
-  // to this path everywhere, so no code change is needed once the file exists.
-  resumeHref: "/resume.pdf",
+  // [ ] Drop the exported PDF at `public/resume.pdf`, then set this to
+  // "/resume.pdf". Every resume link stays hidden while it is empty.
+  resumeHref: "",
 } as const;
 
 export const navLinks = [

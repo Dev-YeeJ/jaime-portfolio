@@ -69,18 +69,19 @@ export function Contact() {
                   )}
                 </li>
 
-                <li>
-                  <p className="mb-1 text-[12.5px] text-muted">Resume</p>
-                  {/* [ ] Add public/resume.pdf — this link is already pointed at it. */}
-                  <a
-                    href={site.resumeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline font-display text-[15px] font-medium tracking-tight transition-colors hover:text-accent"
-                  >
-                    Download PDF
-                  </a>
-                </li>
+                {site.resumeHref ? (
+                  <li>
+                    <p className="mb-1 text-[12.5px] text-muted">Resume</p>
+                    <a
+                      href={site.resumeHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-underline font-display text-[15px] font-medium tracking-tight transition-colors hover:text-accent"
+                    >
+                      Download PDF
+                    </a>
+                  </li>
+                ) : null}
               </ul>
 
               <p className="mt-8 border-t border-border pt-6 text-[13.5px] leading-relaxed text-muted">

@@ -102,16 +102,18 @@ export function Footer() {
                 <MapPin aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0" />
                 {site.location}
               </li>
-              <li>
-                <a
-                  href={site.resumeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-underline inline-block transition-colors hover:text-foreground"
-                >
-                  Download resume (PDF)
-                </a>
-              </li>
+              {site.resumeHref ? (
+                <li>
+                  <a
+                    href={site.resumeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline inline-block transition-colors hover:text-foreground"
+                  >
+                    Download resume (PDF)
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </div>
         </div>

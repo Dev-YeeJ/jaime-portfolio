@@ -12,7 +12,7 @@ import { EASE } from "./motion";
 /**
  * `initialCategory` is resolved from the query string on the server rather than
  * with `useSearchParams`, which would defer this whole grid to the client and
- * ship an empty gallery to crawlers. Deep links like /design?category=petsy land
+ * ship an empty gallery to crawlers. Deep links like /design?category=logo land
  * already filtered, in the first paint.
  */
 export function DesignGallery({
