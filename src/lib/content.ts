@@ -652,6 +652,13 @@ const allDesignCategories: DesignCategory[] = [
         alt:
           "Black film poster. A face emerges from repeated words including anxiety, grief, stress and trauma, while two hands below hold a paper bearing the title “SULAT”. The cast is listed at the top, with “Short film by Group 7” at the bottom.",
       },
+      {
+        label: "CofTea Umingan — delivery poster",
+        ratio: "2/3",
+        src: "/design/posters/coftea-delivery.jpg",
+        alt:
+          "Poster in warm gold and tan headed “CofTea Delivery”. A rider in an orange jacket sits on a teal scooter carrying a green delivery box, under a speech bubble reading “Order now!”, with the café’s contact details below.",
+      },
       { label: "[ ] Tarpaulin — Cluster VI Technolympics 2023 (Champion)", ratio: "3/4" },
       { label: "[ ] Tarpaulin — Division Technolympics 2023 (2nd Place)", ratio: "3/4" },
       { label: "[ ] JITS event poster", ratio: "3/4" },
@@ -810,6 +817,13 @@ const allDesignCategories: DesignCategory[] = [
         alt:
           "Captura brand mark: a letter C in silver and blue, shaped like a camera body around a glossy blue lens.",
       },
+      {
+        label: "BB monogram — logo",
+        ratio: "1/1",
+        src: "/design/logos/bb-monogram.png",
+        alt:
+          "Monogram of two overlapping block letter Bs, navy on the left and bright blue on the right, with a small pointed notch on the left edge.",
+      },
       { label: "[ ] Wordmark — [ ] client name", ratio: "1/1" },
       { label: "[ ] Brand mark exploration sheet", ratio: "1/1" },
     ],
@@ -820,8 +834,20 @@ const allDesignCategories: DesignCategory[] = [
     blurb: "The identity built alongside the Petsy app.",
     items: [
       { label: "[ ] Petsy logo — primary lockup", ratio: "1/1" },
-      { label: "[ ] Petsy logo — white version", ratio: "1/1" },
-      { label: "[ ] Petsy app icon", ratio: "1/1" },
+      {
+        label: "Petsy — icon, white on gradient",
+        ratio: "1/1",
+        src: "/design/petsy/petsy-icon-gradient.png",
+        alt:
+          "Round Petsy icon: a white paw print beside a white letter P, on a gradient from green to navy.",
+      },
+      {
+        label: "Petsy — icon, full colour on light",
+        ratio: "1/1",
+        src: "/design/petsy/petsy-icon-light.png",
+        alt:
+          "Round Petsy icon: a green paw print beside a navy letter P, on light grey.",
+      },
       { label: "[ ] Petsy colour and type sheet", ratio: "1/1" },
     ],
   },
