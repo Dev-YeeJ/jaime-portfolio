@@ -24,6 +24,10 @@ export const site = {
   // The file is `public/resume.pdf`; replace it to update the resume. Empty
   // hides every resume link.
   resumeHref: "/resume.pdf",
+
+  // Dashed "to be added" frames on the project, design and service pages. Set
+  // to false before publishing if any are still waiting: they all disappear.
+  showPlaceholders: false as boolean,
 } as const;
 
 export const navLinks = [

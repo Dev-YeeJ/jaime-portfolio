@@ -2,10 +2,11 @@
 
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Maximize2 } from "lucide-react";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import type { DesignCategory } from "@/lib/content";
+import { designSlug, type DesignCategory } from "@/lib/content";
 import { ImageLightbox, TILE_SIZES } from "./image-lightbox";
 import { FilterChips } from "./filter-chips";
 import { EmptyState } from "./empty-state";
@@ -49,6 +50,7 @@ export function DesignGallery({
         item.src
           ? [
               {
+                href: `/design/${designSlug(item.src)}`,
                 src: item.src,
                 alt: item.alt ?? item.label,
                 title: item.label,
@@ -157,7 +159,9 @@ export function DesignGallery({
                   </p>
                 )}
                 <p className={clsx("text-[12.5px] leading-snug text-muted", current ? "mt-2.5" : "mt-1")}>
-                  {item.title}
+                  <Link href={item.href} className="transition-colors hover:text-accent">
+                    {item.title}
+                  </Link>
                 </p>
               </li>
             ))}

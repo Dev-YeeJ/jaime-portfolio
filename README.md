@@ -26,12 +26,20 @@ to find every one of them in place.
 | `public/resume.pdf` | The Resume button in the nav, the footer, the contact card, and the experience page. Replace the file to update it, and leave the phone number out: anyone can download it. Emptying `resumeHref` in `src/lib/site.ts` hides all four. |
 | A hero portrait | `src/components/sections/hero.tsx` — a 4:5 slot is reserved. |
 
+### Placeholders on the sub-pages
+
+Dashed "to be added" frames on the project, design and service pages mark missing
+pictures, videos and facts. They live in `src/lib/project-details.ts`,
+`design-details.ts` and `service-details.ts`. Set `showPlaceholders` to `false` in
+`src/lib/site.ts` to hide every one of them.
+
 ### Values to fill in
 
 | Where | What |
 | --- | --- |
 | `src/lib/content.ts` → `projects` | The Petsy landing page URL and the Captura prototype link. A link button only renders when its `href` is non-empty, so nothing links to nowhere in the meantime. |
 | `src/lib/content.ts` → `experience` | The VA client name, dates and measurable results; notable graphic design clients or pieces. |
+| `src/lib/content.ts` → `projects` → `designs`, `post` | Links a project page to its gallery pieces (by file name) and its blog post. |
 | `src/lib/content.ts` → `testimonials` | Three real quotes. Each card appears once its `quote`, `name` and `role` are set; the section is hidden until then. |
 | `src/lib/content.ts` → `services` | The brief referenced a copy-draft doc with one paragraph per service that was not supplied. The current paragraphs describe each offering and make no factual claims; swap them for the drafted copy when available. |
 

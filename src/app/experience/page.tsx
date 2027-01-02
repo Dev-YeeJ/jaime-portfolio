@@ -5,10 +5,12 @@ import {
   certifications,
   education,
   experience,
+  servicePages,
   services,
   skillGroups,
 } from "@/lib/content";
 import { site } from "@/lib/site";
+import { AchievementList } from "@/components/achievement-list";
 import { PageHeader } from "@/components/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import Link from "next/link";
@@ -27,12 +29,14 @@ const serviceGroups = [
     title: "Virtual assistant services",
     blurb: "The day-to-day work that keeps a business or organisation running.",
     items: services.filter((service) => service.lane === "support"),
+    pages: servicePages.filter((page) => page.lane === "support"),
   },
   {
     id: "dev",
     title: "Development & design",
     blurb: "Products designed and built, from the first wireframe to the deployed thing.",
     items: services.filter((service) => service.lane !== "support"),
+    pages: servicePages.filter((page) => page.lane !== "support"),
   },
 ];
 
@@ -128,6 +132,18 @@ export default function ExperiencePage() {
                     {group.title}
                   </h3>
                   <p className="mt-1.5 text-[14.5px] text-muted">{group.blurb}</p>
+                  <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                    {group.pages.map((page) => (
+                      <li key={page.slug}>
+                        <Link
+                          href={`/services/${page.slug}`}
+                          className="link-underline text-[13.5px] font-medium text-accent"
+                        >
+                          {page.title} and related work
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </Reveal>
 
@@ -228,15 +244,24 @@ export default function ExperiencePage() {
               </ul>
 
               <p className="mt-6 border-t border-border pt-4 text-[13.5px] leading-relaxed text-muted">
-                Plus {achievements.length} competition results and honours, listed on the{" "}
-                <Link href="/#achievements" className="link-underline text-accent">
-                  homepage
+                Plus {achievements.length} competition results and honours, listed{" "}
+                <Link href="#achievements" className="link-underline text-accent">
+                  below
                 </Link>
                 .
               </p>
             </div>
           </Reveal>
         </div>
+      </Section>
+
+      <Section id="achievements" className="pt-0 md:pt-0">
+        <SectionHeading
+          eyebrow="Achievements"
+          title="Competitions and honours"
+          description="Every result and award, in full."
+        />
+        <AchievementList items={achievements} />
       </Section>
     </>
   );

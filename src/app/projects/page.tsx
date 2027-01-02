@@ -16,8 +16,8 @@ export default function ProjectsPage() {
       <PageHeader
         eyebrow="Build"
         title="Things I've built, and what they had to handle"
-        description="Five projects across web, mobile and desktop. Each one is listed with what it does, what it's made of, and whether there's something public to look at — no link where there isn't one."
-        meta={`${projects.length} projects · filterable by technology`}
+        description="Work across web, mobile and desktop. Open a project for the full story: what it does, what it's made of, and the designs and writing that go with it."
+        meta={`${projects.length} projects`}
       />
 
       <section className="container-page py-12 md:py-16">

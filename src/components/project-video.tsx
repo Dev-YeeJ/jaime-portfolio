@@ -84,7 +84,7 @@ export function ProjectVideo({ video, title }: { video: ProjectVideoSource; titl
         type="button"
         onClick={toggle}
         aria-label={`${playing ? "Pause" : "Play"} ${title} preview`}
-        className="absolute bottom-2.5 right-2.5 flex size-8 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="absolute bottom-2.5 right-2.5 z-10 flex size-8 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Icon aria-hidden strokeWidth={2} className="size-3.5" />
       </button>

@@ -12,9 +12,9 @@ export default function HomePage() {
     <>
       <Hero />
       <About />
-      <Achievements />
       <FeaturedProjects />
       <DesignTeaser />
+      <Achievements />
       <Testimonials />
       <RecentPosts />
       <Contact />

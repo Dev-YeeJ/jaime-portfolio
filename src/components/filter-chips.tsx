@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { X } from "lucide-react";
 
 export type Chip = { value: string; label: string; count?: number };
 
@@ -15,14 +14,12 @@ export function FilterChips({
   onToggle,
   onClear,
   label,
-  multi = false,
 }: {
   chips: Chip[];
   selected: string[];
   onToggle: (value: string) => void;
   onClear: () => void;
   label: string;
-  multi?: boolean;
 }) {
   const allActive = selected.length === 0;
 
@@ -68,7 +65,6 @@ export function FilterChips({
                 {chip.count}
               </span>
             ) : null}
-            {multi && active ? <X aria-hidden strokeWidth={2.5} className="size-3" /> : null}
           </button>
         );
       })}

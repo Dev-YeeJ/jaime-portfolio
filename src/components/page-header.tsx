@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Breadcrumbs, type Crumb } from "./breadcrumbs";
 import { Reveal, RuleWipe } from "./motion";
 
 /**
@@ -7,12 +8,15 @@ import { Reveal, RuleWipe } from "./motion";
  */
 export function PageHeader({
   eyebrow,
+  crumbs,
   title,
   description,
   meta,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
+  /** The trail on a sub-page. Takes the place of the eyebrow. */
+  crumbs?: Crumb[];
   title: string;
   description?: string;
   /** Small mono line under the title — counts, dates, status. */
@@ -23,7 +27,8 @@ export function PageHeader({
     <header className="pt-32 md:pt-44">
       <div className="container-page">
         <Reveal>
-          <p className="label mb-5">{eyebrow}</p>
+          {crumbs ? <Breadcrumbs crumbs={crumbs} className="mb-8" /> : null}
+          {eyebrow ? <p className="label mb-5">{eyebrow}</p> : null}
           <h1 className="max-w-4xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.025em] text-balance md:text-6xl">
             {title}
           </h1>

@@ -46,7 +46,7 @@ export const lanes: Lane[] = [
     title: "Virtual assistance",
     blurb:
       "Customer support, social media, email and calendar, data entry — the work that keeps a day running.",
-    href: "/experience#services",
+    href: "/services/virtual-assistance",
   },
 ];
 
@@ -113,19 +113,28 @@ export const stats: Stat[] = [
 /*  Achievements                                                               */
 /* -------------------------------------------------------------------------- */
 
-export type Achievement = { title: string; detail: string; year?: string };
+export type Achievement = {
+  title: string;
+  detail: string;
+  year?: string;
+  /** Shown on the homepage. The full list is on /experience. */
+  featured?: boolean;
+};
 
 export const achievements: Achievement[] = [
   {
     title: "13th IT Olympics",
+    featured: true,
     detail: "Computer Network Category — national-level competitor",
   },
   {
     title: "14th IT Olympics",
+    featured: true,
     detail: "Computer Network Category — national-level competitor",
   },
   {
     title: "Champion, Tarpaulin Making",
+    featured: true,
     detail: "Cluster VI Technolympics",
     year: "2023",
   },
@@ -136,6 +145,7 @@ export const achievements: Achievement[] = [
   },
   {
     title: "With High Honors",
+    featured: true,
     detail: "Grade 12, ICT Strand",
     year: "S.Y. 2022–2023",
   },
@@ -297,6 +307,47 @@ export const services: Service[] = [
   },
 ];
 
+/** One page per lane, at /services/<slug>. */
+export type ServicePage = {
+  slug: string;
+  lane: LaneId;
+  title: string;
+  description: string;
+  /** Preselects the contact form. Matches an `id` in contact-form.tsx. */
+  topic: "developer" | "design" | "va";
+  cta: string;
+};
+
+export const servicePages: ServicePage[] = [
+  {
+    slug: "development",
+    lane: "build",
+    title: "Development",
+    description:
+      "Web and mobile products, front to back: React and Next.js, Laravel and Node, Flutter on Firebase.",
+    topic: "developer",
+    cta: "Talk about a build",
+  },
+  {
+    slug: "design",
+    lane: "design",
+    title: "Design",
+    description:
+      "App interfaces, logos, print layout and campaign posters, made in Figma, Photoshop, Illustrator, Canva and Blender.",
+    topic: "design",
+    cta: "Request design work",
+  },
+  {
+    slug: "virtual-assistance",
+    lane: "support",
+    title: "Virtual assistance",
+    description:
+      "Customer support, social media, email and calendar, and data entry: the day-to-day work that keeps a business or organization running.",
+    topic: "va",
+    cta: "Ask about availability",
+  },
+];
+
 /* -------------------------------------------------------------------------- */
 /*  Experience                                                                 */
 /* -------------------------------------------------------------------------- */
@@ -396,6 +447,8 @@ export type ProjectVideoSource = {
   alt: string;
 };
 
+export type Platform = "Web" | "Mobile" | "Desktop";
+
 export type Project = {
   slug: string;
   title: string;
@@ -409,8 +462,14 @@ export type Project = {
   imageRatio: string;
   highlights?: string[];
   links: ProjectLink[];
-  /** Rendered under the card when a link is deliberately missing. */
-  linkNote?: string;
+  /** What it runs on. Drives the filters on /projects. */
+  platforms: Platform[];
+  /** Slugs of gallery pieces made for this project (see `designSlug`). */
+  designs?: string[];
+  /** Slug of the blog post about it. */
+  post?: string;
+  /** A still, used when there is no video or animation. */
+  image?: { src: string; alt: string };
   /** Optional Lottie animation JSON file path to use instead of image. */
   lottieSrc?: string;
   /** Optional looping video. Takes priority over `lottieSrc`. */
@@ -420,6 +479,9 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "i-peso",
+    platforms: ["Web", "Mobile"],
+    designs: ["ipeso-app-icon"],
+    post: "building-i-peso-capstone",
     title: "i-PESO: Smart Employment System",
     summary:
       "My main capstone project: a multi-platform system digitizing and improving PESO Urdaneta's employment and recruitment processes.",
@@ -447,6 +509,7 @@ export const projects: Project[] = [
   },
   {
     slug: "barangay-calbueg-ims",
+    platforms: ["Web"],
     title: "Barangay Calbueg Information Management System",
     summary:
       "A civic records system with eight role-based dashboards, built around one barangay's real workflow.",
@@ -474,6 +537,8 @@ export const projects: Project[] = [
   },
   {
     slug: "automated-event-photobooth",
+    platforms: ["Desktop"],
+    designs: ["freshmen-funfest-photobooth"],
     title: "Automated Event Photobooth System",
     summary:
       "A dual-screen photobooth that shoots, brands, uploads and hands back a QR code — offline-tolerant by design.",
@@ -501,6 +566,9 @@ export const projects: Project[] = [
   },
   {
     slug: "petsy",
+    platforms: ["Mobile"],
+    designs: ["petsy-hero", "petsy-how-it-works", "petsy-why", "petsy-icon-gradient", "petsy-icon-light"],
+    post: "building-petsy-flutter-firebase",
     title: "Petsy",
     summary:
       "An e-commerce app for pet products, with a customer storefront and an admin dashboard in one Flutter codebase.",
@@ -530,6 +598,9 @@ export const projects: Project[] = [
   },
   {
     slug: "captura",
+    platforms: ["Mobile"],
+    designs: ["captura-onboarding-welcome", "captura-onboarding-features", "captura-mark"],
+    post: "designing-captura-booking-flow",
     title: "Captura",
     summary:
       "A booking app for photography and videography services, built around how a shoot actually gets booked.",
@@ -551,6 +622,7 @@ export const projects: Project[] = [
   },
   {
     slug: "web-dev-yee",
+    platforms: ["Web"],
     title: "WEB-DEV-YEE — Design Portfolio Showcase",
     summary:
       "A multi-page portfolio built from scratch — and the source material for this site's design gallery.",
@@ -560,7 +632,12 @@ export const projects: Project[] = [
     lane: "design",
     status: "Shipped",
     featured: false,
-    imageLabel: "[ ] WEB-DEV-YEE — gallery page screenshot",
+    imageLabel: "WEB-DEV-YEE — homepage",
+    image: {
+      src: "/projects/web-dev-yee.jpg",
+      alt:
+        "WEB-DEV-YEE homepage: Jaime's cut-out portrait in front of his name in large navy letters, on pale green with a blue wave, above the words “I am a web designer”.",
+    },
     imageRatio: "16/10",
     links: [{ label: "See the gallery", href: "/design" }],
   },
@@ -665,6 +742,13 @@ const allDesignCategories: DesignCategory[] = [
         src: "/design/posters/coftea-delivery.jpg",
         alt:
           "Poster in warm gold and tan headed “CofTea Delivery”. A rider in an orange jacket sits on a teal scooter carrying a green delivery box, under a speech bubble reading “Order now!”, with the café’s contact details below.",
+      },
+      {
+        label: "G.A Homemade Siomai-yan — tarpaulin",
+        ratio: "3/2",
+        src: "/design/posters/ga-siomai-tarpaulin.jpg",
+        alt:
+          "Landscape tarpaulin in red, orange and yellow. “G.A” in large gold brush letters sits above “Homemade Siomai-yan” in heavy orange capitals, with illustrated siomai on both sides and photos of steamed siomai, chili oil and toasted garlic along the bottom.",
       },
       { label: "[ ] Tarpaulin — Cluster VI Technolympics 2023 (Champion)", ratio: "3/4" },
       { label: "[ ] Tarpaulin — Division Technolympics 2023 (2nd Place)", ratio: "3/4" },
@@ -805,6 +889,13 @@ const allDesignCategories: DesignCategory[] = [
         alt:
           "Navy lanyard with light blue circuit and chevron details, lettered “Urdaneta City University” on one strap and “Bachelor of Science in Information Technology, BSIT” on the other.",
       },
+      {
+        label: "Freshmen First-Week Funfest — photobooth strip layout",
+        ratio: "9/16",
+        src: "/design/layout/freshmen-funfest-photobooth.jpg",
+        alt:
+          "Tall photobooth strip in black, white and grey for the Freshmen First-Week Funfest. Three stacked frames hold a black panther mascot with a camera as sample photos, surrounded by comic bursts and pixel-art stickers, above the Junior Information Technology Society credit and “AY 2026-2027”.",
+      },
       { label: "[ ] Publication spread — [ ] title", ratio: "4/3" },
       { label: "[ ] Infographic layout", ratio: "4/3" },
     ],
@@ -845,6 +936,20 @@ const allDesignCategories: DesignCategory[] = [
         alt:
           "Monogram of two overlapping block letter Bs, navy on the left and bright blue on the right, with a small pointed notch on the left edge.",
       },
+      {
+        label: "i-PESO — app icon",
+        ratio: "1/1",
+        src: "/design/logos/ipeso-app-icon.png",
+        alt:
+          "i-PESO app icon: a ring of three figures in blue, navy and yellow whose arms meet in a handshake, around a lowercase letter i, on a white rounded square.",
+      },
+      {
+        label: "Dreamy Buko — logo",
+        ratio: "1/1",
+        src: "/design/logos/dreamy-buko.jpg",
+        alt:
+          "Round Dreamy Buko logo ringed with palm leaves, with a palm tree rising over the edge. “Buko” is set in yellow and green, its letter O drawn as a fresh coconut with a straw, above the line “The fresh ever”.",
+      },
       { label: "[ ] Wordmark — [ ] client name", ratio: "1/1" },
       { label: "[ ] Brand mark exploration sheet", ratio: "1/1" },
     ],
@@ -884,6 +989,45 @@ export const designCategories: DesignCategory[] = allDesignCategories
     items: category.items.filter((item) => item.src && !item.hidden),
   }))
   .filter((category) => category.items.length > 0);
+
+/** A finished piece, with everything its own page at /design/<slug> needs. */
+export type DesignPiece = {
+  slug: string;
+  src: string;
+  alt: string;
+  title: string;
+  ratio: string;
+  category: { id: string; name: string };
+};
+
+/**
+ * The address of a piece comes from its file name. Files outside /design/ are
+ * prefixed with their folder: /campaign/sk-2023/achievements.jpg is
+ * "sk-2023-achievements". Renaming a file changes its address.
+ */
+export function designSlug(src: string) {
+  const parts = src.split("/").filter(Boolean);
+  const name = parts[parts.length - 1].replace(/\.[a-z]+$/, "");
+  return parts[0] === "design" ? name : `${parts[parts.length - 2]}-${name}`;
+}
+
+/** Every finished piece, in gallery order. */
+export const designPieces: DesignPiece[] = designCategories.flatMap((category) =>
+  category.items.flatMap((item) =>
+    item.src
+      ? [
+          {
+            slug: designSlug(item.src),
+            src: item.src,
+            alt: item.alt ?? item.label,
+            title: item.label,
+            ratio: item.ratio,
+            category: { id: category.id, name: category.name },
+          },
+        ]
+      : [],
+  ),
+);
 
 /* -------------------------------------------------------------------------- */
 /*  Testimonials                                                               */

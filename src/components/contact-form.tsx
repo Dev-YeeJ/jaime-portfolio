@@ -20,21 +20,24 @@ type Errors = Partial<Record<Field, string>>;
 // work it is, before the message is even read.
 const TOPICS = [
   {
+    id: "developer",
     value: "Developer role or internship",
     label: "Developer role",
     hint: "What is the role, and when would it start?",
   },
   {
+    id: "design",
     value: "Design work",
     label: "Design work",
     hint: "What do you need designed, and by when?",
   },
   {
+    id: "va",
     value: "Virtual assistant work",
     label: "Virtual assistant",
     hint: "Which tasks do you need help with, and how many hours a week?",
   },
-  { value: "Something else", label: "Something else", hint: "What's on your mind?" },
+  { id: "other", value: "Something else", label: "Something else", hint: "What's on your mind?" },
 ];
 
 /** Matches the limits in the /api/contact route. */
@@ -61,6 +64,21 @@ const fieldClass =
 
 const invalidClass =
   "border-red-600 focus:border-red-600 focus:ring-red-600/20 dark:border-red-400 dark:focus:border-red-400";
+
+/**
+ * What the page that linked here already knows, from its contact link:
+ * `?topic=design&piece=dreamy-buko`. Only a known topic and a plain slug are
+ * used, so a crafted link cannot put its own words in the message.
+ */
+function startingPoint() {
+  const params = new URLSearchParams(window.location.search);
+  const topic = TOPICS.find((option) => option.id === params.get("topic"))?.value;
+  const piece = params.get("piece") ?? "";
+  const message = /^[a-z0-9-]{1,80}$/.test(piece)
+    ? `I'd like something similar to this piece: ${site.url}/design/${piece}\n\n`
+    : "";
+  return { topic, message };
+}
 
 /** The plain-text message, shared by the mail draft and the copy button. */
 function composeBody(values: Record<Field, string>) {
@@ -107,11 +125,12 @@ export function ContactForm() {
     const form = formRef.current;
     if (!form) return;
     const typed = new FormData(form);
+    const start = startingPoint();
     setValues((current) => ({
       name: String(typed.get("name") ?? current.name),
       email: String(typed.get("email") ?? current.email),
-      topic: String(typed.get("topic") ?? current.topic),
-      message: String(typed.get("message") ?? current.message),
+      topic: start.topic ?? String(typed.get("topic") ?? current.topic),
+      message: String(typed.get("message") || start.message || current.message),
     }));
   }, []);
 

@@ -108,6 +108,8 @@ export function Nav() {
       if (href === "/") {
         return isHome && activeSection === null;
       }
+      // Service pages are the detail behind the services on /experience.
+      if (href === "/experience" && pathname.startsWith("/services/")) return true;
       return pathname === href || pathname.startsWith(`${href}/`);
     },
     [activeSection, isHome, pathname],

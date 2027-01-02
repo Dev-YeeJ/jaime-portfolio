@@ -3,11 +3,14 @@
 import { useEffect, useRef, type KeyboardEvent, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { EASE } from "@/components/motion";
 
 export type LightboxItem = {
+  /** The piece's own page, when it has one. */
+  href?: string;
   src: string;
   alt: string;
   title: string;
@@ -42,11 +45,13 @@ const controlClass =
 export function ImageLightbox({
   items,
   index,
+  label = "Design piece, full size",
   onNavigate,
   onClose,
 }: {
   items: LightboxItem[];
   index: number;
+  label?: string;
   onNavigate: (index: number) => void;
   onClose: () => void;
 }) {
@@ -73,7 +78,9 @@ export function ImageLightbox({
     else if (many && event.key === "ArrowLeft") step(-1);
     else if (event.key === "Tab") {
       // Keep Tab inside the dialog: the page behind it is still in the DOM.
-      const buttons = [...(dialogRef.current?.querySelectorAll("button") ?? [])];
+      const buttons = [
+        ...(dialogRef.current?.querySelectorAll<HTMLElement>("button, a[href]") ?? []),
+      ];
       const first = buttons[0];
       const last = buttons[buttons.length - 1];
       const active = document.activeElement;
@@ -111,7 +118,7 @@ export function ImageLightbox({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Design piece, full size"
+      aria-label={label}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onTouchStart={onTouchStart}
@@ -137,9 +144,19 @@ export function ImageLightbox({
           </p>
           <p className="mt-1 text-[14px] leading-snug text-white">{item.title}</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className={controlClass}>
-          <X aria-hidden className="size-5" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {item.href ? (
+            <Link
+              href={item.href}
+              className="inline-flex h-11 items-center rounded-full px-4 text-[13px] text-zinc-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              View page
+            </Link>
+          ) : null}
+          <button type="button" onClick={onClose} aria-label="Close" className={controlClass}>
+            <X aria-hidden className="size-5" />
+          </button>
+        </div>
       </div>
 
       {/* Sized from the piece's own ratio, so it fits the screen with no bars. */}

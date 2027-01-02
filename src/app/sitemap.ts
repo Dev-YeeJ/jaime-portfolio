@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/blog";
 import { legalLinks } from "@/lib/legal";
+import { designPieces, projects, servicePages } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -27,5 +28,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...routes, ...posts, ...legal];
+  const subPages = [
+    ...projects.map((project) => `/projects/${project.slug}`),
+    ...servicePages.map((service) => `/services/${service.slug}`),
+    ...designPieces.map((piece) => `/design/${piece.slug}`),
+  ].map((route) => ({
+    url: `${site.url}${route}`,
+    lastModified: new Date(),
+    changeFrequency: "yearly" as const,
+    priority: 0.6,
+  }));
+
+  return [...routes, ...subPages, ...posts, ...legal];
 }
